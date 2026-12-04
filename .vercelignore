@@ -1,0 +1,6 @@
+.venv
+instance
+Entrega
+tests
+__pycache__
+*.sqlite3

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<meta name="theme-color" content="#142b3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Prevencionistas SST">
+<title>PREVENCIONISTAS S.A.S | Inspecciones SST</title>
+<link rel="manifest" href="{{ url_for('static',filename='manifest.json') }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static',filename='icons/icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static',filename='icons/icon-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}?v=16">
+<script defer src="{{ url_for('static',filename='app.js') }}?v=16"></script>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <main class="login-shell">
+    <section class="login-brand" aria-label="Información de la plataforma">
+      <img class="brand" src="{{ url_for('static',filename='logo-horizontal.png') }}?v=3" alt="PREVENCIONISTAS S.A.S">
+      <div class="login-brand-copy">
+        <span class="login-kicker">PLATAFORMA SST</span>
+        <h2>Gestión integrada de inspecciones y riesgos</h2>
+        <p>Registro de campo, matriz IPVR y seguimiento de acciones correctivas.</p>
+      </div>
+      <div class="login-status"><i></i> Sistema operativo disponible</div>
+    </section>
+    <form id="loginForm" class="login-form">
+      <div class="login-heading">
+        <span>Acceso seguro</span>
+        <h1>Iniciar sesión</h1>
+        <p>Ingresa tus credenciales asignadas por tu organización.</p>
+      </div>
+      <label>Usuario
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label>Contraseña
+        <span class="password-field">
+          <input name="password" type="password" autocomplete="current-password" required>
+          <button id="togglePassword" type="button" aria-label="Mostrar contraseña" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </button>
+        </span>
+      </label>
+      <button class="primary login-submit" type="submit">
+        <span>Ingresar al portal</span>
+        <b aria-hidden="true">→</b>
+      </button>
+      <p id="loginMessage" role="status"></p>
+    </form>
+  </main>
+</div>
+<div id="shell" class="shell" hidden>
+<aside>
+  <div class="brand-panel">
+    <img class="brand" src="{{ url_for('static',filename='logo-horizontal.png') }}?v=3" alt="PREVENCIONISTAS S.A.S">
+    <div class="brand-program"><span>Gestión SST</span><strong>Espacio operativo</strong></div>
+  </div>
+  <nav aria-label="Menú principal" id="navigation">
+    <small class="nav-group">Trabajo de campo</small>
+    <button data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V20h14V9.5"/></svg>Panel de control</button>
+    <button data-view="scan" class="nav-feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 11.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Crear inspección desde una foto</button>
+    <button data-view="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva inspección</button>
+    <small class="nav-group">Gestión de riesgos</small>
+    <button data-view="findings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2 2 4-4M5 4h14v16H5z"/></svg>Hallazgos por revisar</button>
+    <button data-view="matrix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 5v14"/></svg>Matriz IPVR</button>
+    <button data-view="actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Plan de intervención</button>
+    <small class="nav-group">Consulta</small>
+    <button data-view="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM8 20a3 3 0 0 1-3-3"/></svg>Catálogo de peligros</button>
+    <button data-view="users" id="userNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Usuarios</button>
+  </nav>
+  <div class="account"><span id="identity"></span><button id="installApp" hidden>Instalar aplicación</button><button id="logout">Cerrar sesión</button></div>
+</aside>
+<main>
+  <header class="workspace-bar">
+    <div class="workspace-context">
+      <img class="workspace-logo" width="112" height="46" src="{{ url_for('static',filename='logo-horizontal.png') }}?v=4" alt="PREVENCIONISTAS S.A.S">
+      <div>
+        <span>PREVENCIONISTAS S.A.S</span>
+        <strong id="workspaceTitle">Centro operativo SST</strong>
+      </div>
+    </div>
+    <div class="workspace-meta">
+      <span class="system-state"><i></i>Conectado</span>
+      <time id="workspaceDate"></time>
+    </div>
+  </header>
+  <p id="message" role="status" aria-live="polite"></p>
+  <div id="view"></div>
+</main>
+</div>
+</body>
+</html>

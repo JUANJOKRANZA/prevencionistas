@@ -1,0 +1,25 @@
+{
+  "name": "PREVENCIONISTAS S.A.S - Inspecciones SST",
+  "short_name": "Prevencionistas",
+  "description": "Inspecciones SST, matriz IPVR y plan de intervención.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f0f4f5",
+  "theme_color": "#142b3d",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

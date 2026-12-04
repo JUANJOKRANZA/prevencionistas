@@ -1,0 +1,12 @@
+PREVENCIONISTAS S.A.S. — Evaluación de fotos con Gemini u Ollama
+
+Pasaron 21 pruebas con Flask y SQLite. Se verificaron la autorización antes
+de enviar imágenes a Gemini, la configuración privada del backend, la precarga
+de la inspección, el almacenamiento de fotos y la exportación a Excel.
+
+Prueba adicional con Gemini real: gemini-3.5-flash-lite analizó un dibujo
+de una escalera mediante la ruta de la aplicación, devolvió un hallazgo,
+permitió guardarlo y generó el archivo Excel. Se usó una clave temporal
+en memoria. El paquete no contiene claves. La lectura con Ollama se evaluó
+con una respuesta simulada. Quedan pendientes el recorrido en navegador y
+la cámara del celular.

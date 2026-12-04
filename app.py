@@ -23,7 +23,10 @@ ROLES = ("Inspector", "Revisor SST", "Administrador")
 
 def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True)
-    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    try:
+        Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
     local_secret = Path(app.instance_path) / ".secret_key"
     secret_key = os.getenv("SECRET_KEY")
     if not secret_key and not config:
@@ -31,11 +34,14 @@ def create_app(config=None):
             secret_key = local_secret.read_text(encoding="utf-8").strip()
         if not secret_key:
             secret_key = secrets.token_hex(32)
-            local_secret.write_text(secret_key, encoding="utf-8")
+            try:
+                local_secret.write_text(secret_key, encoding="utf-8")
+            except OSError:
+                pass
     app.config.update(
         SECRET_KEY=secret_key or secrets.token_hex(32),
         DATABASE_URL=os.getenv("DATABASE_URL", ""),
-        DATABASE=os.getenv("SQLITE_PATH", str(Path(app.instance_path) / "prevencionistas.sqlite3")),
+        DATABASE=os.getenv("SQLITE_PATH", "/tmp/prevencionistas.sqlite3" if os.getenv("VERCEL") else str(Path(app.instance_path) / "prevencionistas.sqlite3")),
         GEMINI_API_KEY=os.getenv("GEMINI_API_KEY", "").strip(),
         GEMINI_MODEL=os.getenv("GEMINI_MODEL") or vision.GEMINI_MODEL,
         OLLAMA_MODEL=os.getenv("OLLAMA_MODEL") or vision.MODEL,

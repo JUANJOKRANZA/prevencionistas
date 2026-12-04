@@ -1,3 +1,4 @@
+/* Paleta compartida y medidas visuales que mantienen coherente toda la aplicación. */
 :root{
   --ink:#17282f;--muted:#667a80;--line:#dbe4e5;--paper:#fff;
   --canvas:#f2f5f4;--rail:#17323e;--rail-deep:#102731;
@@ -19,6 +20,7 @@ h1,h2,p{margin-top:0}
 h1{font-size:clamp(1.55rem,2.4vw,2.22rem);line-height:1.08;letter-spacing:-.035em}
 h2{font-size:1.08rem;line-height:1.25}
 
+/* Estructura principal: navegación lateral y área de trabajo. */
 .shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
 aside{position:relative;background:linear-gradient(180deg,var(--rail) 0,var(--rail-deep) 100%);color:#fff;padding:18px 14px 14px;display:flex;flex-direction:column;gap:18px}
 aside:after{content:"";position:absolute;right:0;top:0;width:3px;height:100%;background:linear-gradient(180deg,var(--orange) 0 18%,transparent 18% 100%)}
@@ -39,6 +41,7 @@ nav button[aria-current] span{color:var(--orange)}
 .account button:hover{background:rgba(255,255,255,.055);border:0;transform:none}
 .account #installApp{background:var(--orange);color:#fff;border:0;text-align:center}
 
+/* Barra superior, estado de conexión y contenedor de cada pantalla. */
 main{min-width:0;width:100%;max-width:1500px;margin:0 auto;padding:0 clamp(16px,3vw,38px) 34px}
 .workspace-bar{height:72px;margin:0 calc(clamp(16px,3vw,38px)*-1);padding:0 clamp(16px,3vw,38px);border-bottom:1px solid var(--line);background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:15;backdrop-filter:blur(12px)}
 .workspace-context{display:flex;flex-direction:column;gap:2px}
@@ -51,6 +54,7 @@ main{min-width:0;width:100%;max-width:1500px;margin:0 auto;padding:0 clamp(16px,
 .system-state{display:flex;align-items:center;gap:7px;color:var(--teal);font-weight:750}
 .system-state i{width:7px;height:7px;border-radius:50%;background:#4c9b74;box-shadow:0 0 0 4px #dfeee7}
 
+/* Mensajes de estado, títulos de pantalla y componentes reutilizables. */
 #message{margin:16px 0 12px}
 #message:empty,#loginMessage:empty{display:none}
 #message{padding:10px 12px;border-left:3px solid var(--teal);border-radius:5px;background:#edf7f4;color:#245c54;font-weight:700}
@@ -71,6 +75,7 @@ main{min-width:0;width:100%;max-width:1500px;margin:0 auto;padding:0 clamp(16px,
 .metric:nth-child(2){border-left-color:var(--amber)}
 .metric:nth-child(3){border-left-color:var(--orange)}
 
+/* Tablas con desplazamiento horizontal cuando sus columnas no caben. */
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 table{width:100%;border-collapse:collapse;min-width:560px;text-align:left}
 thead th{height:38px;border-bottom:1px solid #cbd7d8;background:#edf2f1;color:#52676d;font-size:.67rem;font-weight:850;text-transform:uppercase;letter-spacing:.055em}
@@ -80,6 +85,7 @@ tbody tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:#f8faf9}
 td button{min-height:34px;padding:.38rem .62rem}
 
+/* Controles de formulario, estados de revisión y vista previa de imágenes. */
 label{display:block;min-width:0;color:#52666c;font-size:.78rem;font-weight:800}
 input:not([type=checkbox]),select,textarea{width:100%;display:block;margin:5px 0 10px;padding:.66rem .72rem;border:1px solid #bacbcd;border-radius:6px;background:#fbfcfc;color:var(--ink);font-size:.88rem;font-weight:500;transition:border-color .15s,box-shadow .15s,background .15s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(8,124,114,.10)}
@@ -91,6 +97,7 @@ summary{color:#35515a;font-size:.82rem;font-weight:800;cursor:pointer}
 .pill.pending{border-color:#e4c995;background:#fff7e7;color:#906519}
 .preview{display:block;width:100%;max-height:280px;object-fit:cover;border:1px solid var(--line);border-radius:7px}
 .subtle,small{color:var(--muted)}
+/* Panel de carga, captura desde cámara y tarjetas de evidencia fotográfica. */
 .photo-panel{padding:clamp(18px,2.4vw,24px);border:1px solid #d5e2df;border-radius:12px;background:linear-gradient(145deg,#fff 0%,#fbfdfc 100%)}
 .photo-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
 .photo-panel-title h2{margin:0 0 5px}
@@ -117,6 +124,7 @@ summary{color:#35515a;font-size:.82rem;font-weight:800;cursor:pointer}
 .photo-preview-card{overflow:hidden;border:1px solid var(--line);border-radius:7px;background:#fff}
 .photo-preview-card .preview{height:145px;border:0;border-radius:0;object-fit:cover}
 .photo-preview-card small{display:block;overflow:hidden;padding:7px 9px;text-overflow:ellipsis;white-space:nowrap}
+/* Pantalla de inicio de sesión y botón para mostrar u ocultar la contraseña. */
 .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:
   radial-gradient(circle at 18% 18%,rgba(91,143,137,.18),transparent 24rem),
   linear-gradient(135deg,#102832 0,#17333e 100%)}
@@ -146,6 +154,7 @@ summary{color:#35515a;font-size:.82rem;font-weight:800;cursor:pointer}
 .login-submit b{font-size:1.2rem;font-weight:400}
 #loginMessage{margin:12px 0 0;padding:9px 10px;border-left:3px solid var(--red);background:#fdf3f3;color:#884348;font-size:.82rem}
 
+/* Ajustes para tabletas horizontales y móviles; se evita que la navegación se recorte. */
 @media(min-width:761px) and (max-width:1100px){
   .shell{grid-template-columns:210px minmax(0,1fr)}
   aside{padding:14px 10px}
@@ -200,7 +209,7 @@ summary{color:#35515a;font-size:.82rem;font-weight:800;cursor:pointer}
   .photo-panel-badge{font-size:.56rem}
 }
 
-/* ===== v8: identidad visual, guía local y evidencia ===== */
+/* ===== Colores por categoría, estados accesibles y controles de la guía ===== */
 :root{
   --c:#667a80;--bg:#eef1f1;
   --lvl-1:#b3261e;--lvl-2:#b85a0d;--lvl-3:#f2c14e;--lvl-4:#2f7d55;
@@ -219,7 +228,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .cat-border-psicosocial{--c:#b8386f}.cat-border-biomecanico{--c:#0f7f82}.cat-border-seguridad{--c:#b85a0d}
 .cat-border-naturales{--c:#546475}.cat-border-none{--c:#98a8ac}
 
-/* Menú lateral */
+/* Navegación lateral, agrupación de opciones y acceso a la guía. */
 .nav-group{display:block;margin:14px 10px 4px;color:#7f979d;font-size:.64rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .nav-group:first-child{margin-top:2px}
 nav button svg{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
@@ -228,7 +237,7 @@ nav .nav-feature{position:relative;background:rgba(255,255,255,.06);color:#fff}
 nav .nav-feature:after{content:"GUÍA";margin-left:auto;padding:2px 6px;border-radius:999px;background:var(--orange);color:#fff;font-size:.6rem;letter-spacing:.06em}
 nav .nav-feature[aria-current]:after{background:var(--teal)}
 
-/* Mensajes */
+/* Variantes de mensajes, títulos y etiquetas auxiliares. */
 #message.ok{border-left-color:var(--green);background:#eaf6ef;color:#1f6247}
 #message.error{border-left-color:var(--red);background:#fdf3f3;color:#8a3a40}
 #message.warning{border-left-color:#b58318;background:#fff7e7;color:#70510a}
@@ -239,7 +248,7 @@ h3{margin:0 0 6px;font-size:1rem;line-height:1.3}
 .block{display:block;margin-top:3px}
 .field-hint{display:block;margin-top:-6px;margin-bottom:8px;font-weight:500}
 
-/* Panel de control */
+/* Panel de control: tarjetas, indicadores y gráficos de barras. */
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;padding:24px;background:linear-gradient(135deg,#16333e 0,#1d4a52 100%);border:0;color:#fff;overflow:hidden}
 .hero h2{margin:0 0 10px;font-size:1.55rem;line-height:1.15;letter-spacing:-.03em}
 .hero p{margin:0 0 18px;color:#cfe0e0;line-height:1.55;font-size:.9rem}
@@ -270,7 +279,7 @@ h3{margin:0 0 6px;font-size:1rem;line-height:1.3}
 .bar-fill.lvl-III{background:var(--lvl-3)}.bar-fill.lvl-IV{background:var(--lvl-4)}
 .bar-count{text-align:right;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 
-/* Insignias */
+/* Insignias para nivel de riesgo, categoría, estado y tablas. */
 .level-badge{display:inline-flex;align-items:center;min-height:24px;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap;color:#fff}
 .lvl-I{background:var(--lvl-1)}.lvl-II{background:var(--lvl-2)}.lvl-III{background:var(--lvl-3);color:#2b2200}.lvl-IV{background:var(--lvl-4)}
 .cat-chip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--bg);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);font-size:.74rem;font-weight:800;white-space:nowrap}
@@ -281,7 +290,7 @@ h3{margin:0 0 6px;font-size:1rem;line-height:1.3}
 .table-empty{padding:26px 12px!important;color:var(--muted);text-align:center}
 td .cat-chip{white-space:normal}
 
-/* Estados vacíos y avisos */
+/* Estados sin datos y avisos de información, advertencia o error. */
 .empty-state{display:grid;justify-items:center;gap:6px;padding:28px 16px;text-align:center;color:var(--muted)}
 .empty-state svg{width:34px;height:34px;fill:none;stroke:#9ab1b0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .empty-state strong{color:var(--ink)}
@@ -292,7 +301,7 @@ td .cat-chip{white-space:normal}
 .callout.warn{background:#fff7e7;border-color:#e8d2a0;color:#7a5410;margin-top:12px}
 .callout.bad{background:#fdf3f3;border-color:#e6bcbf;color:#8a3a40}
 
-/* Asistente de evaluación guiada */
+/* Asistente: progreso, carga de fotos, hallazgos y chat de apoyo. */
 .scan-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
 .scan-input,.scan-results{display:grid;gap:14px;min-width:0}
 .scan-input .surface,.scan-results .surface{margin:0}
@@ -329,7 +338,7 @@ td .cat-chip{white-space:normal}
 .legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
 .legend-item{display:flex;align-items:center;gap:8px;text-align:left;background:var(--bg);color:var(--c);border-color:color-mix(in srgb,var(--c) 30%,transparent);font-size:.8rem}
 
-/* Catálogo */
+/* Catálogo de peligros, filtros por categoría y escalas IPVR. */
 .segmented{display:inline-flex;margin-bottom:16px;padding:3px;border-radius:9px;background:#e4ebea}
 .segmented button{min-height:36px;border:0;background:transparent;box-shadow:none;color:#4a6167}
 .segmented button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(23,50,62,.12)}
@@ -351,7 +360,7 @@ td .cat-chip{white-space:normal}
 .formula{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
 .formula b{padding:9px 16px;border-radius:8px;background:#edf2f1;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 
-/* Formulario de inspección */
+/* Formulario de inspección, controles de valoración y progreso de la guía. */
 .hazard-card{border-left:4px solid var(--teal)}
 .hazard-title{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .hazard-title h2{margin:0}
@@ -396,7 +405,7 @@ td .cat-chip{white-space:normal}
   .scan-actions{bottom:6px}
 }
 
-/* Correcciones de contraste y navegación móvil */
+/* Accesibilidad, contraste, conversación de ayuda y adaptación móvil. */
 .brand-program{border-top:1px solid var(--line)}
 .brand-program span{color:var(--muted)}
 .brand-program strong{color:var(--ink)}
@@ -421,6 +430,7 @@ td .cat-chip{white-space:normal}
   .photo-chat-composer button{min-height:48px}
 }
 
+/* Barra compacta y panel lateral desplegable para teléfonos y tabletas verticales. */
 .mobile-nav-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px}
 .mobile-nav-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#e8f0ef;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .mobile-nav-brand img{display:block;flex:0 0 108px;width:108px;height:38px;object-fit:contain;padding:4px 6px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:#fff}

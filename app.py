@@ -1,4 +1,4 @@
-"""Portal web de inspecciones, revisión SST y seguimiento."""
+"""Punto de entrada Flask para inspecciones, revisión SST y seguimiento."""
 import base64
 import hmac
 import io
@@ -18,10 +18,12 @@ from ipvr import COLUMNS, clean, export, normalize, photo_data, score
 import vision
 
 ROOT = Path(__file__).resolve().parent
+# Roles disponibles; solo Revisor SST y Administrador pueden validar hallazgos.
 ROLES = ("Inspector", "Revisor SST", "Administrador")
 
 
 def create_app(config=None):
+    """Configura Flask, prepara la base de datos y registra la API del portal."""
     app = Flask(__name__, instance_relative_config=True)
     try:
         Path(app.instance_path).mkdir(parents=True, exist_ok=True)
@@ -58,6 +60,7 @@ def create_app(config=None):
 
     @contextmanager
     def database():
+        """Abre SQLite o PostgreSQL y entrega una función común para ejecutar consultas."""
         dsn = app.config["DATABASE_URL"]
         if dsn:
             import psycopg
@@ -74,11 +77,14 @@ def create_app(config=None):
             conn.close()
 
     def timestamp():
+        """Devuelve la hora UTC en formato ISO para registros y auditoría."""
         return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     def id_new():
+        """Genera identificadores aleatorios para inspecciones y adjuntos."""
         return secrets.token_hex(10)
 
+    # Crea las tablas mínimas al iniciar, sin borrar datos existentes.
     with database() as query:
         for statement in (
             "CREATE TABLE IF NOT EXISTS users (name TEXT PRIMARY KEY, password TEXT NOT NULL, role TEXT NOT NULL)",
@@ -90,6 +96,7 @@ def create_app(config=None):
 
     @app.cli.command("crear-admin")
     def create_admin():
+        """Crea el primer administrador desde la terminal sin guardar la contraseña en texto plano."""
         import click
         username = click.prompt("Usuario").strip().lower()
         password = click.prompt("Contraseña", hide_input=True, confirmation_prompt=True)
@@ -102,6 +109,7 @@ def create_app(config=None):
         click.echo("Administrador creado.")
 
     def user():
+        """Busca el usuario de la sesión y devuelve solo su nombre y rol."""
         if not session.get("username"):
             return None
         with database() as query:
@@ -109,25 +117,30 @@ def create_app(config=None):
             return dict(row) if row else None
 
     def authenticated():
+        """Exige una sesión válida y devuelve el usuario autenticado."""
         actor = user()
         if not actor:
             abort(401)
         return actor
 
     def allowed(row, actor):
+        """Limita a cada inspector a sus propios registros; otros roles pueden revisar todos."""
         return actor["role"] != ROLES[0] or row["owner"] == actor["name"]
 
     def public_case(row):
+        """Convierte una fila de base de datos en un registro JSON utilizable por la interfaz."""
         result = dict(row)
         result["data"] = json.loads(result["data"])
         return result
 
     def scoped_cases(actor):
+        """Carga inspecciones que el rol indicado tiene permiso para consultar."""
         with database() as query:
             rows = query("SELECT * FROM inspections ORDER BY updated DESC").fetchall()
             return [public_case(row) for row in rows if allowed(row, actor)]
 
     def payload():
+        """Valida que la solicitud incluya un objeto JSON."""
         data = request.get_json()
         if not isinstance(data, dict):
             raise ValueError("Solicitud inválida.")
@@ -135,6 +148,7 @@ def create_app(config=None):
 
     @app.before_request
     def check_csrf():
+        """Comprueba el token CSRF antes de procesar cualquier solicitud POST."""
         if request.method == "POST":
             token = session.get("csrf", "")
             if not token or not hmac.compare_digest(token, request.headers.get("X-CSRF-Token", "")):
@@ -142,6 +156,7 @@ def create_app(config=None):
 
     @app.after_request
     def headers(response):
+        """Añade cabeceras de seguridad y evita guardar respuestas privadas en caché."""
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
@@ -152,6 +167,7 @@ def create_app(config=None):
 
     @app.errorhandler(ValueError)
     def invalid(error):
+        """Devuelve al cliente los errores de validación como respuestas HTTP 400."""
         return jsonify(error=str(error)), 400
 
     for status, message in {400: "Solicitud inválida.", 401: "Inicia sesión.",
@@ -159,13 +175,16 @@ def create_app(config=None):
                             413: "La carga supera el tamaño permitido."}.items():
         app.register_error_handler(status, lambda error, msg=message: (jsonify(error=msg), error.code))
 
+    # Rutas de interfaz y sesión.
     @app.get("/")
     def index():
+        """Entrega la página principal con un token CSRF para el formulario de acceso."""
         session.setdefault("csrf", secrets.token_urlsafe(32))
         return render_template("index.html", csrf=session["csrf"])
 
     @app.post("/api/login")
     def login():
+        """Verifica las credenciales y crea una sesión nueva con un token CSRF."""
         values = payload()
         data = clean(values, ("username",), 80)
         password = values.get("password", "")
@@ -182,20 +201,26 @@ def create_app(config=None):
 
     @app.post("/api/logout")
     def logout():
+        """Cierra la sesión eliminando sus datos del navegador."""
         session.clear()
         return jsonify(ok=True)
 
+    # Datos iniciales y endpoints de lectura para la interfaz.
     @app.get("/api/config")
     def configuration():
+        """Entrega el rol, columnas y catálogo que necesita la aplicación web."""
         return jsonify(user=user(), columns=COLUMNS, roles=ROLES, catalog=catalog.public(),
                        gemini=bool(app.config["GEMINI_API_KEY"]))
 
     @app.get("/api/cases")
     def cases():
+        """Lista las inspecciones visibles para el usuario autenticado."""
         return jsonify(scoped_cases(authenticated()))
 
+    # Evaluación local basada en respuestas y análisis de imágenes con el proveedor configurado.
     @app.post("/api/evaluate")
     def evaluate():
+        """Aplica las reglas de la guía SST sin enviar datos a un proveedor externo."""
         authenticated()
         data = payload()
         return jsonify(catalog.evaluate_guide(
@@ -203,6 +228,7 @@ def create_app(config=None):
 
     @app.post("/api/local-chat")
     def local_chat():
+        """Responde preguntas usando la guía y el catálogo locales, sin analizar imágenes."""
         authenticated()
         data = payload()
         activity_id = data.get("activity_id")
@@ -216,6 +242,7 @@ def create_app(config=None):
 
     @app.post("/api/analyze-image")
     def analyze_image():
+        """Solicita un borrador visual y exige consentimiento cuando las fotos van a Gemini."""
         authenticated()
         data = payload()
         key = app.config["GEMINI_API_KEY"]
@@ -237,8 +264,10 @@ def create_app(config=None):
             return jsonify(error=str(error)), 502
         return jsonify(result)
 
+    # Persistencia de inspecciones, fotos y eventos de auditoría.
     @app.post("/api/save")
     def save():
+        """Valida y guarda una inspección, conservando adjuntos e historial de revisión."""
         actor = authenticated()
         data = payload()
         if data.get("id") is not None and not isinstance(data["id"], str):
@@ -317,6 +346,7 @@ def create_app(config=None):
 
     @app.post("/api/action")
     def action():
+        """Crea o actualiza una medida de intervención y su evidencia de implementación."""
         actor = authenticated()
         if actor["role"] == ROLES[0]:
             abort(403)
@@ -382,6 +412,7 @@ def create_app(config=None):
 
     @app.get("/evidencia/<ident>")
     def evidence(ident):
+        """Entrega una foto solo si el usuario puede acceder a la inspección asociada."""
         actor = authenticated()
         with database() as query:
             row = query("SELECT a.jpeg,i.owner FROM attachments a JOIN inspections i ON i.id=a.inspection WHERE a.id=?",
@@ -392,10 +423,12 @@ def create_app(config=None):
 
     @app.errorhandler(409)
     def conflict(error):
+        """Explica los conflictos de edición simultánea con una respuesta JSON."""
         return jsonify(error=error.description), 409
 
     @app.get("/api/audit/<ident>")
     def audit(ident):
+        """Devuelve los eventos de auditoría de una inspección autorizada."""
         actor = authenticated()
         with database() as query:
             row = query("SELECT * FROM inspections WHERE id=?", (ident,)).fetchone()
@@ -404,8 +437,10 @@ def create_app(config=None):
             return jsonify([dict(item) for item in query(
                 "SELECT actor,event,moment FROM audit WHERE inspection=? ORDER BY moment DESC", (ident,)).fetchall()])
 
+    # Administración y exportación de datos.
     @app.post("/api/users")
     def create_user():
+        """Permite solo a administradores crear usuarios y guarda el hash de su contraseña."""
         if authenticated()["role"] != ROLES[2]:
             abort(403)
         values = payload()
@@ -425,6 +460,7 @@ def create_app(config=None):
 
     @app.get("/exportar")
     def spreadsheet():
+        """Exporta a Excel las inspecciones permitidas y aplica filtros opcionales."""
         items = scoped_cases(authenticated())
         area = request.args.get("area", "").strip().casefold()
         status = request.args.get("status", "").strip()
@@ -438,6 +474,7 @@ def create_app(config=None):
 
     @app.get("/salud")
     def health():
+        """Expone una respuesta breve para comprobar que el servidor está activo."""
         return jsonify(ok=True)
 
     return app

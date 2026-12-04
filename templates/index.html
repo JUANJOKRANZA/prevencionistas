@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<!-- Metadatos de accesibilidad, tema móvil y recursos de la aplicación instalable. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf" content="{{ csrf }}">
@@ -17,6 +18,7 @@
 <script defer src="{{ url_for('static',filename='app.js') }}?v=18"></script>
 </head>
 <body>
+<!-- Acceso al portal; el servidor entrega y valida las credenciales de la sesión. -->
 <div id="login" class="login" hidden>
   <main class="login-shell">
     <section class="login-brand" aria-label="Información de la plataforma">
@@ -53,8 +55,10 @@
     </form>
   </main>
 </div>
+<!-- Área autenticada: menú, identidad del usuario y espacio donde se dibujan las pantallas. -->
 <div id="shell" class="shell" hidden>
 <aside>
+  <!-- Barra móvil fija y botón que despliega la navegación lateral. -->
   <div class="mobile-nav-bar">
     <div class="mobile-nav-brand">
       <img src="{{ url_for('static',filename='logo-horizontal.png') }}?v=4" alt="PREVENCIONISTAS S.A.S">
@@ -70,6 +74,7 @@
     <img class="brand" src="{{ url_for('static',filename='logo-horizontal.png') }}?v=3" alt="PREVENCIONISTAS S.A.S">
     <div class="brand-program"><span>Gestión SST</span><strong>Espacio operativo</strong></div>
   </div>
+  <!-- Las vistas se identifican con data-view y las activa la lógica de static/app.js. -->
   <nav aria-label="Menú principal" id="navigation">
     <small class="nav-group">Trabajo de campo</small>
     <button data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V20h14V9.5"/></svg>Panel de control</button>
@@ -85,8 +90,10 @@
   </nav>
   <div class="account"><span id="identity"></span><button id="installApp" hidden>Instalar aplicación</button><button id="logout">Cerrar sesión</button></div>
 </aside>
+<!-- Fondo pulsable para cerrar el menú móvil sin seleccionar una opción. -->
 <button id="mobileNavScrim" class="mobile-nav-scrim" type="button" aria-label="Cerrar menú de navegación" hidden></button>
 <main>
+  <!-- Cabecera común; JavaScript actualiza el título y la fecha al iniciar sesión. -->
   <header class="workspace-bar">
     <div class="workspace-context">
       <img class="workspace-logo" width="112" height="46" src="{{ url_for('static',filename='logo-horizontal.png') }}?v=4" alt="PREVENCIONISTAS S.A.S">
@@ -100,6 +107,7 @@
       <time id="workspaceDate"></time>
     </div>
   </header>
+  <!-- Avisos globales y contenedor que JavaScript reemplaza al cambiar de módulo. -->
   <p id="message" role="status" aria-live="polite"></p>
   <div id="view"></div>
 </main>

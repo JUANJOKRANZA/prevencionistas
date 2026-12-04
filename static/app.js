@@ -1,6 +1,6 @@
 "use strict";
 
-/* ---------- Instalación como aplicación (PWA) ---------- */
+/* ---------- Instalación PWA: guarda el evento del navegador y muestra la opción disponible ---------- */
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
@@ -25,7 +25,7 @@ if (iosDevice && !standaloneMode) {
   });
 }
 
-/* ---------- Estado y constantes ---------- */
+/* ---------- Estado de sesión, formularios, roles y etiquetas compartidas por las pantallas ---------- */
 const $ = (id) => document.getElementById(id);
 const view = $("view");
 let csrf = document.querySelector('meta[name="csrf"]').content;
@@ -54,6 +54,7 @@ const contextFields = {office:"Sede",process:"Proceso",area:"Área",context:"Des
 const actionFields = {hazard:"Peligro",measure:"Medida",responsible:"Responsable",due:"Fecha objetivo",state:"Estado",evidence:"Referencia o descripción de la evidencia",recheck:"Reevaluación y próximos pasos",new_nd:"ND posterior",new_ne:"NE posterior",new_nc:"NC posterior"};
 const controlLabels = {eliminate:"Eliminación",replace:"Sustitución",engineering:"Ingeniería",admin:"Administrativos",ppe:"EPP"};
 
+// Trazos SVG reutilizables para categorías, cámara, ayuda y avisos.
 const ICONS = {
   biologico:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",
   fisico:"M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0",
@@ -91,7 +92,7 @@ if (togglePassword) {
   };
 }
 
-/* ---------- Utilidades de interfaz ---------- */
+/* ---------- Constructores de interfaz: crean elementos sin insertar texto HTML sin validar ---------- */
 function node(tag, text, className) {
   const n = document.createElement(tag);
   if (text != null) n.textContent = text;
@@ -121,6 +122,7 @@ function notify(text, kind) {
   if (text) m.scrollIntoView({block: "nearest", behavior: "smooth"});
 }
 async function api(path, data) {
+  // Las solicitudes de escritura llevan JSON y el token CSRF; los errores HTTP se propagan a la vista.
   const init = data === undefined ? {} : {
     method:"POST", headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},
     body:JSON.stringify(data)
@@ -135,11 +137,13 @@ async function api(path, data) {
   return result;
 }
 async function lock(control, run) {
+  // Evita envíos repetidos y presenta los errores de una acción en el mensaje global.
   control.disabled = true;
   try { await run(); } catch (error) { notify(error.message, "error"); }
   finally { control.disabled = false; }
 }
 function field(label, initial, update, {choices, long, type, disabled, hint} = {}) {
+  // Crea un control de formulario y comunica cada cambio al estado de la pantalla que lo usa.
   const wrap = node("label", label);
   const input = node(choices ? "select" : long ? "textarea" : "input");
   if (choices) {
@@ -214,7 +218,7 @@ function resetGuide() {
   };
 }
 
-/* ---------- Cálculo GTC 45 (espejo de ipvr.score) ---------- */
+/* ---------- Cálculo GTC 45 en el navegador; debe coincidir con ipvr.score del servidor ---------- */
 function risk(row) {
   if (row.nd === "Bajo") return {level:"IV", low:true};
   if (!["2","6","10"].includes(row.nd) || !["1","2","3","4"].includes(row.ne) ||
@@ -225,7 +229,7 @@ function risk(row) {
   return {np, nr, prob, level};
 }
 
-/* ---------- Navegación ---------- */
+/* ---------- Navegación entre pantallas y renderizado de la vista activa ---------- */
 function startDraft(rows = [], ctx = {}) {
   // Abre el formulario de inspección con los peligros indicados.
   draft = {rows: [...rows], ...Object.fromEntries(Object.entries(ctx).filter(([, v]) => v))};
@@ -236,6 +240,7 @@ function startDraft(rows = [], ctx = {}) {
   window.scrollTo({top: 0});
 }
 function switchPage(next, item) {
+  // Protege cambios sin guardar, prepara el borrador y actualiza el título de la pantalla.
   if (!canLeave()) return;
   if (next === "scan") resetGuide();
   dirty = false; page = next;
@@ -260,6 +265,7 @@ function switchPage(next, item) {
 }
 async function refresh() { cases = await api("/api/cases"); }
 function render() {
+  // Marca la opción activa y reemplaza el contenido por la pantalla seleccionada.
   for (const b of document.querySelectorAll("[data-view]")) {
     if (b.dataset.view === page) b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
@@ -268,7 +274,7 @@ function render() {
   view.replaceChildren(screens[page]());
 }
 
-/* ---------- Panel de control ---------- */
+/* ---------- Panel de control: indicadores, distribución de riesgos y últimas inspecciones ---------- */
 function bars(items, total) {
   const holder = container("bars");
   for (const [label, count, cls] of items) {
@@ -344,7 +350,7 @@ function home() {
       ]), "Aún no hay inspecciones. Comienza con la guía o crea una inspección.")));
 }
 
-/* ---------- Fotografía ---------- */
+/* ---------- Preparación de fotos: valida formato y tamaño y genera JPEG reducido ---------- */
 async function imageJPEG(file, crop = {}) {
   if (file.size > 10_000_000) throw new Error("Cada foto debe pesar menos de 10 MB.");
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -367,7 +373,7 @@ async function imageJPEG(file, crop = {}) {
   } finally { bitmap.close(); }
 }
 
-/* ---------- Asistente de evaluación guiada ---------- */
+/* ---------- Asistente por pasos: evidencia, guía, hallazgos sugeridos y guardado ---------- */
 function scan() {
   const state = scanState;
   const activities = config.catalog.guide.activities;
@@ -813,7 +819,7 @@ function scan() {
   return result;
 }
 
-/* ---------- Catálogo de peligros ---------- */
+/* ---------- Catálogo GTC 45: filtros, plantillas y escalas consultables ---------- */
 function templateRow(t) {
   return {status: pending, ...t, origin: "Catálogo general GTC 45", basis: "Por confirmar en campo",
     evidence: "Peligro tomado del catálogo GTC 45. Confirmar su presencia y condiciones en campo."};
@@ -896,8 +902,9 @@ function catalog() {
     "Clasificación GTC 45, orientación para la identificación en campo y escalas de valoración.", "Consulta"), tabs, body);
 }
 
-/* ---------- Formulario de inspección ---------- */
+/* ---------- Formulario de inspección y edición de cada peligro registrado ---------- */
 function rowCard(row) {
+  // Agrupa los campos por tema y solo habilita la valoración a los roles autorizados.
   const title = node("h2", row.hazard || "Nuevo peligro");
   const chipHolder = container("chip-holder", categoryChip(row.category));
   const riskHolder = container("risk-holder");
@@ -970,6 +977,7 @@ function rowCard(row) {
   return card;
 }
 function edit() {
+  // Compone el formulario general, permite añadir plantillas y guarda el borrador actual.
   const holder=container("findings-editor",...draft.rows.map(rowCard));
   const redraw = () => holder.replaceChildren(...draft.rows.map(rowCard));
   const save=button("Guardar inspección",async()=>{
@@ -1010,7 +1018,7 @@ function edit() {
     ...(draft.id?[history]:[]));
 }
 
-/* ---------- Matriz y hallazgos ---------- */
+/* ---------- Matriz IPVR y lista de hallazgos pendientes con filtros ---------- */
 function matrix(onlyPending) {
   const results=container("surface");
   let area="", status=onlyPending ? pending : "", category="";
@@ -1031,7 +1039,7 @@ function matrix(onlyPending) {
       field("Estado",status,val=>{status=val;redraw();},{choices:[pending,validated],disabled:onlyPending})),results);
 }
 
-/* ---------- Plan de intervención ---------- */
+/* ---------- Plan de intervención: asignación, actualización y seguimiento de medidas ---------- */
 function actions() {
   const rows=cases.flatMap(item=>(item.data.actions||[]).map(action=>({item,action})));
   const editor=container("surface");
@@ -1075,6 +1083,7 @@ function actions() {
     ]), "Aún no hay medidas. Un revisor SST puede asignarlas desde una inspección.")));
 }
 function users() {
+  // La API confirma el rol de administrador; la interfaz solo recoge los datos del nuevo usuario.
   const form={};
   return container("",heading("Usuarios",[],"Crea cuentas para inspectores, revisores SST y administradores.", "Administración"),
     container("surface",node("h2","Crear cuenta"),
@@ -1084,7 +1093,7 @@ function users() {
     button("Crear usuario",async()=>{await api("/api/users",form);render();notify("Usuario creado.", "ok");},true)));
 }
 
-/* ---------- Arranque ---------- */
+/* ---------- Arranque y autenticación: carga configuración, sesión y datos iniciales ---------- */
 async function boot() {
   config=await api("/api/config");
   $("login").hidden=Boolean(config.user);
@@ -1113,6 +1122,7 @@ $("loginForm").onsubmit=async(event)=>{
 const mobileMenuToggle = $("mobileMenuToggle");
 const mobileNavScrim = $("mobileNavScrim");
 function setMobileMenu(open, returnFocus = false) {
+  // Sincroniza el panel lateral, el fondo, el foco y los atributos accesibles del botón móvil.
   const isOpen = open && window.matchMedia("(max-width: 900px)").matches;
   $("shell").classList.toggle("mobile-menu-open", isOpen);
   mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));

@@ -1,4 +1,4 @@
-"""Aplicación local de inspecciones SST y matriz IPVR."""
+"""Normalización de inspecciones, valoración IPVR, fotos y exportación a Excel."""
 import base64
 import binascii
 import io
@@ -11,6 +11,7 @@ from PIL import Image, ImageOps
 
 from catalog import ACCEPTABILITY, CATEGORY_NAMES, INTERVENTION, SCALES
 
+# Campos internos y etiquetas de las columnas usadas en la interfaz y el archivo Excel.
 COLUMNS = {
     "activity": "Actividad", "task": "Tarea", "routine": "Rutinaria",
     "category": "Clasificación", "subcategory": "Tipo específico", "hazard": "Peligro",
@@ -28,12 +29,13 @@ COLUMNS = {
     "height": "Altura medida (m)", "access": "Medio de acceso", "aggravants": "Agravantes de caída",
     "documents": "Verificación de documentos y rescate", "height_rule": "Evaluación del umbral"
 }
+# Colores para distinguir visualmente los niveles de riesgo en la matriz.
 LEVEL_COLORS = {"I": "B3261E", "II": "D9742B", "III": "F2C14E", "IV": "7FB77E"}
 CASE_FIELDS = ("office", "process", "area", "reviewer", "context", "vision_report")
 
 
 def score(nd, ne, nc):
-    """Aplica las tablas de GTC 45:2012 a valores confirmados."""
+    """Calcula NP, NR y nivel GTC 45 usando valores confirmados por el revisor."""
     if nd not in ("2", "6", "10") or ne not in ("1", "2", "3", "4") or nc not in ("10", "25", "60", "100"):
         return {}
     np = int(nd) * int(ne)
@@ -52,12 +54,14 @@ def canonical_category(value):
 
 
 def clean(data, keys, limit=2500):
+    """Extrae campos permitidos de un objeto y recorta sus textos al límite indicado."""
     if not isinstance(data, dict):
         raise ValueError("Formato de registro inválido.")
     return {key: str(data.get(key) or "").strip()[:limit] for key in keys}
 
 
 def normalize(data):
+    """Valida y normaliza los datos de una inspección antes de guardarlos."""
     case = clean(data, CASE_FIELDS)
     if not case["process"] or not case["area"]:
         raise ValueError("Indica el proceso y el área.")
@@ -129,6 +133,7 @@ def normalize(data):
 
 
 def photo_data(encoded):
+    """Valida una imagen codificada y la convierte a JPEG reducido para almacenarla."""
     if not isinstance(encoded, str) or not encoded.startswith("data:image/"):
         raise ValueError("Selecciona una imagen.")
     try:
@@ -157,7 +162,9 @@ def photo_data(encoded):
 
 
 def export(items):
+    """Construye el libro Excel con la matriz, el método de valoración y las medidas."""
     workbook = Workbook()
+    # La hoja principal reúne una fila por peligro e incluye el contexto de la inspección.
     sheet = workbook.active
     sheet.title = "Matriz IPVR"
     context = dict(office="Empresa", process="Proceso", area="Área", reviewer="Revisor", context="Contexto",
@@ -190,6 +197,7 @@ def export(items):
         cell.fill = PatternFill("solid", fgColor="173D43")
         cell.font = Font(bold=True, color="FFFFFF")
         sheet.column_dimensions[get_column_letter(i)].width = max(16, min(35, len(cell.value) + 4))
+    # La hoja de método conserva las fórmulas, escalas y criterios que acompañan al cálculo.
     notes = workbook.create_sheet("Método")
     notes.append(["Matriz IPVR", "Las sugerencias del catálogo local se basan en respuestas del inspector; deben revisarse en campo."])
     notes.append(["Análisis visual IA", "Borrador basado en indicios visibles de las fotos; puede equivocarse y requiere verificación humana. No asigna niveles IPVR."])
@@ -211,6 +219,7 @@ def export(items):
         notes[notes.max_row][0].fill = PatternFill("solid", fgColor=LEVEL_COLORS[level])
     notes.column_dimensions["A"].width = 34
     notes.column_dimensions["B"].width = 110
+    # La tercera hoja facilita revisar responsables, fechas y evidencia de cada medida.
     actions = workbook.create_sheet("Plan de intervención")
     action_columns = ("hazard", "measure", "responsible", "due", "state", "evidence", "recheck", "initial_risk", "new_risk")
     actions.append(["Inspección", "Área", "Peligro", "Medida", "Responsable", "Vencimiento", "Estado", "Evidencia", "Reevaluación", "Riesgo inicial", "Riesgo posterior"])

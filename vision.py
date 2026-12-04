@@ -1,4 +1,4 @@
-"""Análisis visual preliminar mediante Ollama local."""
+"""Genera borradores de inspección con Ollama local o Gemini, sin valorar el riesgo."""
 import json
 import urllib.error
 import urllib.request
@@ -6,6 +6,7 @@ import urllib.request
 from ipvr import canonical_category, photo_data
 from catalog import CATEGORIES, GUIDE_ACTIVITIES
 
+# Configuración de los proveedores visuales disponibles.
 MODEL = "qwen2.5vl:3b"
 ENDPOINT = "http://127.0.0.1:11434/api/chat"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -22,10 +23,12 @@ class ProviderError(Exception):
 
 
 def _text(value, limit):
+    """Acepta solo texto y limita su longitud antes de guardarlo en el borrador."""
     return value.strip()[:limit] if isinstance(value, str) else ""
 
 
 def _parse_findings(text, photo_count, activity, task):
+    """Valida la respuesta JSON del modelo y la convierte a hallazgos internos."""
     if text.startswith("```"):
         lines = text.splitlines()
         if lines[-1].strip() == "```":
@@ -42,6 +45,7 @@ def _parse_findings(text, photo_count, activity, task):
     summary = _text(report.get("summary"), 1600)
     activity = activity or _text(report.get("activity"), 200)
     task = task or _text(report.get("task"), 1000)
+    # Une observaciones del mismo peligro y tarea, conservando las referencias a cada foto.
     grouped = {}
     categories = {item["name"]: item for item in CATEGORIES}
     for item in report["findings"]:
@@ -114,7 +118,9 @@ def _parse_findings(text, photo_count, activity, task):
     return {"activity": activity, "task": task, "summary": summary, "rows": rows, "message": message}
 
 
+# Adaptadores HTTP: cada proveedor tiene un formato de solicitud y errores propios.
 def _call_provider(prompt, images, instruction, model):
+    """Envía el análisis a Ollama en el equipo donde se ejecuta el servidor."""
     body = {
         "model": model,
         "messages": [
@@ -151,6 +157,7 @@ def _call_provider(prompt, images, instruction, model):
 
 
 def _call_gemini(prompt, images, instruction, model, api_key):
+    """Envía texto e imágenes a Gemini usando la clave configurada por el servidor."""
     body = {
         "model": model,
         "input": [
@@ -197,16 +204,19 @@ def _call_gemini(prompt, images, instruction, model, api_key):
 
 
 def analyze(images, activity, task, area, model=MODEL, *, api_key="", gemini_model=GEMINI_MODEL):
+    """Prepara el prompt, consulta el proveedor elegido y devuelve sugerencias pendientes de revisión."""
     if not isinstance(images, list) or not 1 <= len(images) <= 2:
         raise ValueError("Adjunta una o dos fotos para analizarlas.")
     if not all(isinstance(value, str) for value in (activity, task, area)):
         raise ValueError("La actividad, tarea y área deben ser texto.")
 
+    # Revalida y normaliza cada imagen antes de incluirla en una solicitud al proveedor.
     normalized = [photo_data(image).split(",", 1)[1] for image in images]
     categories = json.dumps(
         {item["name"]: item["subtypes"] for item in CATEGORIES}, ensure_ascii=False
     )
     activities = ", ".join(item["name"] for item in GUIDE_ACTIVITIES)
+    # El modelo debe limitarse a indicios visibles; la valoración IPVR queda a cargo del revisor.
     instruction = (
         "Prepara un borrador de inspección SST en español. Devuelve un objeto JSON con "
         "summary (escena observable), activity (actividad probable), task (tarea probable) y findings (lista). "
@@ -230,6 +240,7 @@ def analyze(images, activity, task, area, model=MODEL, *, api_key="", gemini_mod
         "actividad": _text(activity, 200), "tarea": _text(task, 1000), "area": _text(area, 300),
     }, ensure_ascii=False)
     prompt = "Analiza las imágenes en su orden. Contexto aportado: " + context
+    # Una clave explícita selecciona Gemini; sin ella se usa el Ollama local.
     raw = (_call_gemini(prompt, normalized, instruction, gemini_model, api_key) if api_key else
            _call_provider(prompt, normalized, instruction, model))
     report = _parse_findings(raw, len(normalized), _text(activity, 200), _text(task, 1000))

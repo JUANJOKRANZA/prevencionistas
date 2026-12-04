@@ -1,4 +1,4 @@
-"""Pruebas de integración: python -m unittest discover -s tests -v"""
+"""Pruebas de integración para reglas SST, proveedores visuales y rutas Flask."""
 import base64
 import io
 import json
@@ -22,12 +22,15 @@ from app import create_app
 
 
 def sample_photo():
+    """Genera una imagen JPEG pequeña para probar validaciones y flujos de fotos."""
     buffer = io.BytesIO()
     Image.new("RGB", (320, 240), (120, 140, 160)).save(buffer, format="JPEG")
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
 class Base(unittest.TestCase):
+    """Prepara una base SQLite temporal, cuentas de prueba y utilidades HTTP."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.app = create_app({"DATABASE": str(Path(self.tmp.name) / "t.sqlite3"), "TESTING": True,
@@ -42,6 +45,7 @@ class Base(unittest.TestCase):
         self.tmp.cleanup()
 
     def login(self, name):
+        """Inicia sesión en el cliente de prueba y guarda su token CSRF."""
         client = self.app.test_client()
         client.get("/")
         with client.session_transaction() as s:
@@ -53,10 +57,13 @@ class Base(unittest.TestCase):
         return client
 
     def post(self, client, path, data):
+        """Envía un JSON POST con el token CSRF esperado por la aplicación."""
         return client.post(path, json=data, headers={"X-CSRF-Token": client.token})
 
 
 class Scoring(unittest.TestCase):
+    """Comprueba cálculos IPVR, clasificación y análisis visual/local."""
+
     def test_gtc45_levels(self):
         self.assertEqual(ipvr.score("6", "3", "25"), {"np": 18, "nr": 450, "prob": "Alto", "level": "II"})
         self.assertEqual(ipvr.score("10", "4", "100")["level"], "I")
@@ -135,6 +142,8 @@ class Scoring(unittest.TestCase):
 
 
 class Api(Base):
+    """Verifica autenticación, permisos, persistencia, análisis y exportación de la API."""
+
     def test_config_has_catalog(self):
         client = self.login("insp")
         config = client.get("/api/config").get_json()

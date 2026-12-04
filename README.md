@@ -2,6 +2,21 @@
 
 Aplicación web para inspecciones de SST, identificación de peligros, valoración de riesgos y seguimiento de medidas. Python y Flask ejecutan el flujo. La interfaz usa HTML, JavaScript, CSS y Bootstrap 5, incluido en el proyecto.
 
+## Mapa del código
+
+| Archivo | Responsabilidad |
+|---|---|
+| `app.py` | Crea la aplicación Flask, configura la base de datos, autentica usuarios y publica las rutas de la API. |
+| `catalog.py` | Define clasificaciones y plantillas SST, preguntas y reglas de la guía, y respuestas del asistente local. |
+| `ipvr.py` | Valida registros, calcula niveles IPVR, prepara fotos y genera los libros Excel. |
+| `vision.py` | Solicita borradores a Ollama o Gemini y valida sus hallazgos antes de entregarlos a la interfaz. |
+| `templates/index.html` | Contiene la estructura HTML de inicio de sesión, navegación y área de trabajo. |
+| `static/app.js` | Administra sesión, navegación, formularios, guía, catálogo y comunicación con la API. |
+| `static/app.css` | Define estilos visuales, componentes y adaptación para móvil, tableta y escritorio. |
+| `static/service-worker.js` | Precarga recursos de la interfaz y administra su caché para uso como PWA. |
+| `tests/test_app.py` | Prueba reglas de valoración, permisos, API, fotos, proveedores y exportación. |
+| `Dockerfile` / `vercel.json` | Describen empaquetado con Docker y entrada del despliegue en Vercel. |
+
 ## Qué hace la aplicación
 
 | Módulo | Función |

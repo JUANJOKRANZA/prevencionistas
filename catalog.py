@@ -7,6 +7,8 @@ confirmarse en campo antes de validar un hallazgo.
 import re
 import unicodedata
 
+# Clasificaciones GTC 45 que alimentan los filtros, iconos y sugerencias de la interfaz.
+# Cada categoría describe sus subtipos y pistas observables; una pista no confirma por sí sola un peligro.
 CATEGORIES = [
     {
         "name": "Biológico", "slug": "biologico",
@@ -64,9 +66,10 @@ CATEGORIES = [
 
 CATEGORY_NAMES = tuple(c["name"] for c in CATEGORIES)
 
+# Etiquetas para explicar si el fundamento es visual, contextual o está pendiente de campo.
 BASIS = ("Visible en la foto", "Inferido del contexto", "Por confirmar en campo")
 
-# Tablas GTC 45
+# Criterios de aceptabilidad, intervención y escalas ND/NE/NC según la GTC 45.
 ACCEPTABILITY = {
     "I": "No aceptable",
     "II": "No aceptable o aceptable con control específico",
@@ -94,6 +97,7 @@ SCALES = {
            ["10", "Leve", "Lesión o enfermedad sin incapacidad"]],
 }
 
+# Referencias normativas sugeridas para los temas más frecuentes del catálogo.
 LEGAL = {
     "alturas": "Resolución 4272 de 2021 (trabajo en alturas).",
     "general": "Resolución 2400 de 1979 (disposiciones generales de higiene y seguridad).",
@@ -108,11 +112,13 @@ LEGAL = {
 
 def _t(category, subcategory, hazard, effects, verify, eliminate="", replace="",
        engineering="", admin="", ppe="", legal=""):
+    """Construye una plantilla con peligro, efectos, verificaciones y jerarquía de controles."""
     return {"category": category, "subcategory": subcategory, "hazard": hazard,
             "effects": effects, "verify": verify, "eliminate": eliminate, "replace": replace,
             "engineering": engineering, "admin": admin, "ppe": ppe, "legal": legal}
 
 
+# Plantillas generales para iniciar un registro; el inspector debe confirmar su pertinencia en campo.
 TEMPLATES = [
     _t("Condiciones de seguridad", "Trabajo en alturas", "Caída de personas a distinto nivel",
        "Fracturas, traumatismo craneoencefálico, muerte",
@@ -299,7 +305,9 @@ TEMPLATES = [
        "Plan de emergencia, simulacros, señalización de rutas", "", LEGAL["emergencia"]),
 ]
 
+# Preguntas cerradas compartidas por las actividades de la evaluación guiada.
 GUIDE_ANSWERS = ["Sí", "No", "No se puede verificar", "No aplica"]
+# Actividades, tareas predeterminadas y preguntas que la interfaz muestra en el asistente.
 GUIDE_ACTIVITIES = [
     {
         "id": "escaleras_superficies_elevadas",
@@ -404,6 +412,8 @@ GUIDE_ACTIVITIES = [
     },
 ]
 
+# Reglas deterministas: se activan solo cuando las respuestas explícitas coinciden con "when".
+# Una respuesta no verificable se registra como pendiente y nunca se interpreta como ausencia.
 GUIDE_RULES = [
     {
         "id": "ladder-portable-uneven-support",
@@ -682,11 +692,13 @@ def evaluate_guide(activity_id, answers, task=""):
                 raise ValueError("La medida debe estar entre 0 y 1000 metros.")
         normalized[key] = value
 
+    # Las respuestas inciertas se conservan aparte para que el revisor las compruebe en terreno.
     pending = [
         {"question_id": key, "question": questions[key]["label"],
          "answer": value, "status": "Por verificar"}
         for key, value in normalized.items() if value == "No se puede verificar"
     ]
+    # Agrupa reglas activadas que describen el mismo peligro para evitar tarjetas duplicadas.
     grouped = {}
     for rule in GUIDE_RULES:
         if rule["activity_id"] != activity_id:
@@ -764,6 +776,7 @@ def answer_local_chat(activity_id, answers, question, task=""):
         if not (answers or {}).get(item["id"], "").strip()
     ]
 
+    # Estas ayudas preparan escenarios posibles y preguntas faltantes para las respuestas del chat.
     def rule_scenarios():
         scenarios = []
         labels = {item["id"]: item["label"] for item in activity["questions"]}
@@ -782,6 +795,7 @@ def answer_local_chat(activity_id, answers, question, task=""):
             return ""
         return " Observaciones por responder: " + "; ".join(unanswered[:5]) + "."
 
+    # Clasifica la intención con palabras clave; la respuesta se basa solo en datos locales.
     if any(term in normalized for term in ("foto", "imagen", "analiza", "ves", "ver la imagen")):
         reply = (
             "El asistente local no puede ver ni interpretar fotos. Sí puede responder con las observaciones "

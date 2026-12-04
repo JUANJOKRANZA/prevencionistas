@@ -1,5 +1,8 @@
+# Excluye del despliegue dependencias y datos que se mantienen solo en desarrollo.
 .venv
 instance
+
+# Material de entrega, pruebas y archivos temporales de Python.
 Entrega
 tests
 __pycache__

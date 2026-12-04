@@ -1,6 +1,9 @@
+# Archivos de entorno local, cachés de Python y dependencias virtuales.
 __pycache__/
 .venv/
 .env
+
+# Base de datos local y llaves que no deben versionarse.
 instance/
 *.sqlite3
 *.pem

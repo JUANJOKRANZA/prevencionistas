@@ -163,28 +163,21 @@ summary{color:#35515a;font-size:.82rem;font-weight:800;cursor:pointer}
   .metric:last-child{grid-column:1/-1}
 }
 
-@media(max-width:760px){
+@media(max-width:900px){
   .shell{display:block}
-  aside{position:sticky;top:0;z-index:30;display:block;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.10)}
-  aside:after,.brand-panel,.account #identity{display:none}
-  nav{display:flex;gap:4px;overflow-x:auto;padding:0 2px;scrollbar-width:none}
-  nav::-webkit-scrollbar{display:none}
-  nav button{width:auto;min-width:max-content;min-height:42px;padding:.55rem .65rem}
-  nav button span{display:none}
-  .account{position:absolute;right:8px;top:7px;margin:0;border:0;padding:0}
-  .account button{width:42px;overflow:hidden;color:transparent}
-  .account #logout{font-size:0}
-  .account #logout:before{content:"Salir";color:#fff;font-size:.72rem}
-  .account #installApp{display:none!important}
-  main{padding:0 10px 24px}
-  .workspace-bar{height:62px;margin:0 -10px;padding:0 10px}
+  aside{position:sticky;top:0;z-index:40;display:block;padding:0;border-bottom:1px solid rgba(255,255,255,.10)}
+  aside:after,.brand-panel{display:none}
+  .mobile-nav-bar{display:flex}
+  nav,.account{display:none}
+  main{padding:0 clamp(14px,3vw,24px) 28px}
+  .workspace-bar{height:62px;margin:0 calc(clamp(14px,3vw,24px)*-1);padding:0 clamp(14px,3vw,24px)}
   .workspace-logo{flex-basis:72px;width:72px!important;min-width:72px;max-width:72px;height:38px!important;min-height:38px;max-height:38px}
   .workspace-context span{display:none}
   .workspace-meta time{display:none}
   .heading{margin:18px 0 12px}
   .heading-actions{width:100%}
   .heading-actions .action,.heading-actions .primary{width:100%}
-  .surface{padding:12px;border-radius:8px}
+  .surface{padding:clamp(14px,2.2vw,18px);border-radius:8px}
   .grid{gap:8px}
   .metric{min-height:96px}
   .table-wrap{margin:0 -2px}
@@ -391,7 +384,6 @@ td .cat-chip{white-space:normal}
   .metrics .metric:last-child{grid-column:auto}
 }
 @media(max-width:760px){
-  .nav-group,nav .nav-feature:after{display:none}
   nav button svg{width:18px;height:18px}
   .hero{padding:18px}
   .dropzone{grid-template-columns:1fr}
@@ -408,8 +400,6 @@ td .cat-chip{white-space:normal}
 .brand-program{border-top:1px solid var(--line)}
 .brand-program span{color:var(--muted)}
 .brand-program strong{color:var(--ink)}
-@media(max-width:760px){aside{padding-right:64px}}
-
 .unified-assistant{border-color:#b4d7cf;background:#f6fbf9}
 .assistant-fab{position:fixed;right:20px;bottom:20px;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:62px;height:62px;min-height:62px;padding:5px;border-radius:50%;box-shadow:0 6px 20px rgba(20,43,61,.28)}
 .assistant-fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -429,4 +419,34 @@ td .cat-chip{white-space:normal}
   .chat-bubble{max-width:96%}
   .photo-chat-composer{grid-template-columns:1fr}
   .photo-chat-composer button{min-height:48px}
+}
+
+.mobile-nav-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px}
+.mobile-nav-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#e8f0ef;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mobile-nav-brand img{display:block;flex:0 0 108px;width:108px;height:38px;object-fit:contain;padding:4px 6px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:#fff}
+.mobile-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:92px;min-height:42px;padding:7px 11px;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff}
+.mobile-menu-toggle:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.14);box-shadow:none;transform:none}
+.mobile-menu-toggle svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mobile-menu-toggle .close-icon{display:none}
+.mobile-menu-toggle[aria-expanded="true"] .menu-icon{display:none}
+.mobile-menu-toggle[aria-expanded="true"] .close-icon{display:block}
+.mobile-menu-toggle span{font-size:.76rem;font-weight:750}
+.mobile-nav-scrim{display:none;position:fixed;inset:0;z-index:55;min-height:0;padding:0;border:0;border-radius:0;background:rgba(8,24,31,.48);box-shadow:none;touch-action:manipulation}
+.mobile-nav-scrim:not([hidden]){display:block}
+.mobile-nav-scrim:hover{background:rgba(8,24,31,.48);box-shadow:none;transform:none}
+@media(max-width:900px){
+  .mobile-nav-bar{display:flex;padding-top:calc(8px + env(safe-area-inset-top));padding-right:calc(12px + env(safe-area-inset-right));padding-left:calc(12px + env(safe-area-inset-left))}
+  .shell.mobile-menu-open aside{position:fixed;inset:0 auto 0 0;z-index:60;display:flex;flex-direction:column;width:min(360px,88vw);height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));box-shadow:18px 0 48px rgba(5,22,29,.28)}
+  .shell.mobile-menu-open .mobile-nav-bar{flex:0 0 auto;margin:0 -14px;border-bottom:1px solid rgba(255,255,255,.12);padding-right:14px;padding-bottom:12px;padding-left:14px}
+  .shell.mobile-menu-open nav{display:grid;flex:1 0 auto;align-content:start;gap:4px;overflow-y:auto;padding:12px 0}
+  .shell.mobile-menu-open .nav-group{display:block}
+  .shell.mobile-menu-open nav button{width:100%;min-width:0;min-height:48px;padding:.68rem .72rem}
+  .shell.mobile-menu-open nav button span{display:inline}
+  .shell.mobile-menu-open nav .nav-feature:after{display:inline-flex}
+  .shell.mobile-menu-open .account{position:static;display:grid;flex:0 0 auto;gap:7px;width:100%;margin:auto 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.14)}
+  .shell.mobile-menu-open .account #identity{display:block;color:#d3e0df}
+  .shell.mobile-menu-open .account button{width:100%;min-height:44px;overflow:visible;color:#fff;text-align:left}
+  .shell.mobile-menu-open .account #logout{font-size:.8rem}
+  .shell.mobile-menu-open .account #logout:before{content:none}
+  body.mobile-nav-open{overflow:hidden}
 }

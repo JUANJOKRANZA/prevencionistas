@@ -1,4 +1,4 @@
-const CACHE_NAME = "prevencionistas-sst-v16";
+const CACHE_NAME = "prevencionistas-sst-v18";
 const APP_SHELL = [
   "/",
   "/static/app.css",

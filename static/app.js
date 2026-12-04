@@ -1110,9 +1110,41 @@ $("loginForm").onsubmit=async(event)=>{
   } catch(error) { $("loginMessage").textContent=error.message; }
   finally { submit.disabled=false; }
 };
+const mobileMenuToggle = $("mobileMenuToggle");
+const mobileNavScrim = $("mobileNavScrim");
+function setMobileMenu(open, returnFocus = false) {
+  const isOpen = open && window.matchMedia("(max-width: 900px)").matches;
+  $("shell").classList.toggle("mobile-menu-open", isOpen);
+  mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+  mobileMenuToggle.setAttribute("aria-label", isOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación");
+  $("mobileMenuLabel").textContent = isOpen ? "Cerrar" : "Menú";
+  mobileNavScrim.hidden = !isOpen;
+  document.body.classList.toggle("mobile-nav-open", isOpen);
+  if (isOpen) {
+    const firstItem = $("navigation").querySelector("button[data-view]:not([hidden])");
+    if (firstItem) firstItem.focus();
+  } else if (returnFocus) mobileMenuToggle.focus();
+}
+if (mobileMenuToggle && mobileNavScrim) {
+  mobileMenuToggle.onclick = () => setMobileMenu(!$("shell").classList.contains("mobile-menu-open"));
+  mobileNavScrim.onclick = () => setMobileMenu(false, true);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && $("shell").classList.contains("mobile-menu-open")) {
+      setMobileMenu(false, true);
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (!window.matchMedia("(max-width: 900px)").matches && $("shell").classList.contains("mobile-menu-open")) {
+      setMobileMenu(false);
+    }
+  });
+}
 $("navigation").onclick=(event)=>{
   const target=event.target.closest("[data-view]");
-  if(target) switchPage(target.dataset.view);
+  if(target) {
+    if(mobileMenuToggle && $("shell").classList.contains("mobile-menu-open")) setMobileMenu(false, true);
+    switchPage(target.dataset.view);
+  }
 };
 $("logout").onclick=async()=>{
   if(canLeave()) {try {await api("/api/logout",{});location.reload();} catch(error){notify(error.message, "error");}}

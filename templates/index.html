@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static',filename='icons/icon-192.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static',filename='icons/icon-192.png') }}">
 <link rel="stylesheet" href="{{ url_for('static',filename='bootstrap.min.css') }}">
-<link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}?v=17">
-<script defer src="{{ url_for('static',filename='app.js') }}?v=17"></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='app.css') }}?v=18">
+<script defer src="{{ url_for('static',filename='app.js') }}?v=18"></script>
 </head>
 <body>
 <div id="login" class="login" hidden>
@@ -55,6 +55,17 @@
 </div>
 <div id="shell" class="shell" hidden>
 <aside>
+  <div class="mobile-nav-bar">
+    <div class="mobile-nav-brand">
+      <img src="{{ url_for('static',filename='logo-horizontal.png') }}?v=4" alt="PREVENCIONISTAS S.A.S">
+      <span>Gestión SST</span>
+    </div>
+    <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Abrir menú de navegación">
+      <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      <span id="mobileMenuLabel">Menú</span>
+    </button>
+  </div>
   <div class="brand-panel">
     <img class="brand" src="{{ url_for('static',filename='logo-horizontal.png') }}?v=3" alt="PREVENCIONISTAS S.A.S">
     <div class="brand-program"><span>Gestión SST</span><strong>Espacio operativo</strong></div>
@@ -74,6 +85,7 @@
   </nav>
   <div class="account"><span id="identity"></span><button id="installApp" hidden>Instalar aplicación</button><button id="logout">Cerrar sesión</button></div>
 </aside>
+<button id="mobileNavScrim" class="mobile-nav-scrim" type="button" aria-label="Cerrar menú de navegación" hidden></button>
 <main>
   <header class="workspace-bar">
     <div class="workspace-context">

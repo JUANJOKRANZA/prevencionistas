@@ -469,12 +469,20 @@ function scan() {
     }
     camera.onchange = () => { add([...camera.files], false); camera.value = ""; };
     gallery.onchange = () => { add([...gallery.files], replace); gallery.value = ""; replace = false; };
-    const cameraButton = button("Tomar foto", () => camera.click(), true);
-    cameraButton.classList.add("photo-choice");
-    cameraButton.append(icon("camera"));
-    const galleryButton = button("Cargar hasta dos fotos", () => { replace = false; gallery.click(); });
-    galleryButton.classList.add("photo-choice");
-    galleryButton.append(icon("gallery"));
+    const cameraButton = button("", () => camera.click(), true);
+    cameraButton.classList.add("photo-choice", "photo-choice-camera");
+    cameraButton.setAttribute("aria-label", "Tomar una foto con la cámara");
+    cameraButton.append(container("photo-choice-icon", icon("camera")),
+      container("photo-choice-copy",
+        node("strong", "Tomar foto"),
+        node("small", "Abrir la cámara del dispositivo")));
+    const galleryButton = button("", () => { replace = false; gallery.click(); });
+    galleryButton.classList.add("photo-choice", "photo-choice-gallery");
+    galleryButton.setAttribute("aria-label", "Elegir fotos desde el dispositivo");
+    galleryButton.append(container("photo-choice-icon", icon("gallery")),
+      container("photo-choice-copy",
+        node("strong", "Elegir desde galería"),
+        node("small", "Hasta dos fotos · JPG, PNG o WEBP")));
     const replaceButton = button("Reemplazar fotos", () => { replace = true; gallery.click(); });
     replaceButton.hidden = !state.photos.length;
     state.photos.forEach((photo, index) => {
@@ -487,10 +495,16 @@ function scan() {
       preview.append(card);
     });
     return container("surface photo-panel",
-      node("h2", "Evidencia fotográfica"),
-      node("p", config.gemini
-        ? "Al autorizar el análisis, las fotos se envían a Google Gemini. Puedes usar la guía sin enviar las fotos."
-        : "El análisis se realiza con Ollama en el mismo equipo que ejecuta el servidor.", "subtle"),
+      container("photo-panel-heading",
+        container("photo-panel-title",
+          node("h2", "Evidencia fotográfica"),
+          node("p", config.gemini
+            ? "Toma una foto o selecciona imágenes para preparar el borrador de inspección."
+            : "Toma una foto o selecciona imágenes para preparar el borrador con Ollama.", "subtle")),
+        node("span", "CAPTURA DE CAMPO", "photo-panel-badge")),
+      config.gemini
+        ? node("p", "Al autorizar el análisis, las fotos se envían a Google Gemini. También puedes continuar sin enviarlas.", "photo-consent-note")
+        : node("p", "El análisis se realiza con Ollama en el mismo equipo que ejecuta el servidor.", "photo-consent-note"),
       container("photo-inputs", camera, gallery),
       container("photo-choices", cameraButton, galleryButton, replaceButton),
       status, preview);

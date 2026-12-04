@@ -228,6 +228,9 @@ class Api(Base):
             response = self.post(client, "/api/analyze-image", {**photo, "consent": True})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(provider.call_args.args[-2:], ("test-vision", "dummy"))
+            instruction = provider.call_args.args[2]
+            self.assertIn("evalúa el EPP pertinente a la tarea", instruction)
+            self.assertIn("sin afirmar incumplimiento", instruction)
         self.assertNotIn("dummy", client.get("/api/config").get_data(as_text=True))
 
     def test_image_analysis_can_prefill_without_context(self):
